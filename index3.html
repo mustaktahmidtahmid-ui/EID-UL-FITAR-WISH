@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Eid Mubarak | Premium Greeting</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --primary: #064e3b;
+            --gold: #d4a017;
+            --glass: rgba(255, 255, 255, 0.15);
+            --bkash: #d12053;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+
+        body {
+            background: linear-gradient(135deg, #064e3b 0%, #022c22 100%);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            color: white;
+        }
+
+        /* Animated Background Gradients */
+        body::before {
+            content: '';
+            position: absolute;
+            width: 300px; height: 300px;
+            background: var(--gold);
+            filter: blur(150px);
+            border-radius: 50%;
+            top: -100px; left: -100px;
+            opacity: 0.3;
+            animation: float 10s infinite alternate;
+        }
+
+        @keyframes float { 0% { transform: translate(0,0); } 100% { transform: translate(50px, 50px); } }
+
+        /* The Card */
+        .card {
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            width: 90%;
+            max-width: 400px;
+            height: 650px;
+            border-radius: 30px;
+            border: 1px solid rgba(255,255,255,0.2);
+            box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+            position: relative;
+            overflow: hidden;
+            text-align: center;
+        }
+
+        .page {
+            position: absolute;
+            inset: 0;
+            padding: 40px 25px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: 0.8s cubic-bezier(0.6, -0.28, 0.735, 0.045);
+            transform: translateX(100%);
+            opacity: 0;
+        }
+
+        .page.active { transform: translateX(0); opacity: 1; }
+        .page.exit { transform: translateX(-100%); opacity: 0; }
+
+        /* Music Toggle */
+        .music-control {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            z-index: 10;
+            background: rgba(255,255,255,0.2);
+            padding: 10px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: none;
+            color: white;
+            font-size: 20px;
+        }
+
+        /* Typography & Assets */
+        h1 { font-size: 2.2rem; margin-bottom: 15px; color: var(--gold); text-shadow: 0 2px 10px rgba(0,0,0,0.3); }
+        p { font-size: 1.05rem; line-height: 1.6; margin-bottom: 25px; opacity: 0.9; }
+        .receiver-name { font-size: 1.8rem; font-weight: 800; display: block; margin-top: 10px; color: #fff; }
+        
+        .btn {
+            background: var(--gold);
+            color: #000;
+            padding: 15px 40px;
+            border-radius: 50px;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 10px 20px rgba(212, 160, 23, 0.3);
+        }
+
+        .btn:hover { transform: translateY(-3px); box-shadow: 0 15px 25px rgba(212, 160, 23, 0.4); }
+
+        .bkash-img {
+            width: 100%;
+            border-radius: 15px;
+            margin: 20px 0;
+            border: 2px solid var(--gold);
+        }
+
+        /* Floating Items */
+        .floating-icon { font-size: 60px; margin-bottom: 20px; animation: bounce 3s infinite ease-in-out; }
+        @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-20px); } }
+    </style>
+</head>
+<body>
+
+    <button class="music-control" onclick="toggleMusic()" id="musicBtn">🔇</button>
+    <audio id="eidSong" loop>
+        <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+        </audio>
+
+    <div class="card">
+        <div class="page active" id="p1">
+            <div class="floating-icon">🌙</div>
+            <h1>Eid Mubarak!</h1>
+            <p>Ready to unlock your digital surprise?</p>
+            <button class="btn" onclick="startApp()">START MAGIC</button>
+        </div>
+
+        <div class="page" id="p2">
+            <h1>Special Wish For</h1>
+            <span id="nameDisplay" class="receiver-name">Dear Friend</span>
+            <p>May your life be as bright as the crescent moon and your heart as sweet as the Eid sevai!</p>
+            <button class="btn" onclick="goTo(3)">NEXT PAGE</button>
+        </div>
+
+        <div class="page" id="p3">
+            <div class="floating-icon">🕌</div>
+            <h1>Blessings</h1>
+            <p>Wishing you a day of health, wealth, and spiritual growth. Don't forget to smile today!</p>
+            <button class="btn" onclick="goTo(4)">THE TRADITION...</button>
+        </div>
+
+        <div class="page" id="p4">
+            <h1>Eidi Request! 💸</h1>
+            <p>If you loved this card, it's time to pay the "Eidi Tax"!</p>
+            <img src="image_0.png" class="bkash-img" alt="bKash QR">
+            <p style="font-size: 0.8rem; color: var(--gold);">Scan & Send Joy via bKash</p>
+            <button class="btn" onclick="celebrate()">I SENT EIDI</button>
+        </div>
+    </div>
+
+    <script>
+        // Get Name from URL
+        const params = new URLSearchParams(window.location.search);
+        const userName = params.get('name');
+        if(userName) document.getElementById('nameDisplay').innerText = userName;
+
+        let music = document.getElementById("eidSong");
+        let mBtn = document.getElementById("musicBtn");
+
+        function toggleMusic() {
+            if (music.paused) {
+                music.play();
+                mBtn.innerText = "🔊";
+            } else {
+                music.pause();
+                mBtn.innerText = "🔇";
+            }
+        }
+
+        function startApp() {
+            toggleMusic(); // Start music on first click (browser rule)
+            goTo(2);
+        }
+
+        function goTo(pageNumber) {
+            const pages = document.querySelectorAll('.page');
+            pages.forEach(p => {
+                if(p.classList.contains('active')) {
+                    p.classList.remove('active');
+                    p.classList.add('exit');
+                }
+            });
+            setTimeout(() => {
+                document.getElementById('p' + pageNumber).classList.add('active');
+            }, 100);
+            
+            if(pageNumber === 2) {
+                confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 } });
+            }
+        }
+
+        function celebrate() {
+            var duration = 5 * 1000;
+            var animationEnd = Date.now() + duration;
+            var defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 0 };
+
+            var interval = setInterval(function() {
+                var timeLeft = animationEnd - Date.now();
+                if (timeLeft <= 0) return clearInterval(interval);
+                var particleCount = 50 * (timeLeft / duration);
+                confetti(Object.assign({}, defaults, { particleCount, origin: { x: Math.random(), y: Math.random() - 0.2 } }));
+            }, 250);
+            
+            alert("May your generosity be rewarded! Eid Mubarak!");
+        }
+    </script>
+</body>
+</html>
